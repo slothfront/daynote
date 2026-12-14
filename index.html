@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DAYNOTE</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#0E1B2B;--mute:#55657A;--line:#D5DBE3;--blue:#1E56C8;--yellow:#FFC81E;--sky:#E8F0FB}
+html{overscroll-behavior-y:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans JP',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.num{font-family:'Archivo','Noto Sans JP',sans-serif}
+button,input,textarea,select{font-family:inherit;color:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:6px solid var(--ink);position:sticky;top:0;background:#fff;z-index:4}
+.hd{display:flex;align-items:center;gap:8px}
+.hd h1{margin:0;flex:1;font-weight:900;font-size:26px;line-height:1.1;text-align:center}
+.hd h1 small{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+.nv{border:2px solid var(--ink);background:#fff;border-radius:8px;width:52px;height:46px;font-weight:900;font-size:24px;cursor:pointer}
+.pill{font-weight:700;font-size:14px;background:var(--sky);border:0;border-radius:6px;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.st{font-size:12px;color:var(--mute);margin:6px 0 0;text-align:center;min-height:1em}
+main{max-width:1180px;margin:0 auto;padding:6px 12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.col{display:grid;gap:12px;align-content:start}
+.card{border:2px solid var(--ink);border-radius:10px;padding:12px}
+.card h2{margin:0 0 8px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card h2 span{font-size:12px;font-weight:700;color:var(--mute)}
+.card h2 .cnt{margin-left:auto;font:800 14px/1 'Archivo';background:var(--sky);border-radius:20px;padding:4px 9px;color:var(--ink)}
+.add{display:flex;gap:6px;align-items:flex-end}
+.add textarea,.add input{flex:1;min-width:0;border:2px solid var(--line);border-radius:8px;padding:9px 10px;resize:vertical;line-height:1.5}
+.add button,.btn{border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:900;padding:11px 14px;cursor:pointer;white-space:nowrap}
+.btn.sub{background:var(--sky);color:var(--ink)}
+ul.it{list-style:none;margin:8px 0 0;padding:0}
+ul.it li{display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+ul.it li:first-child{border-top:0}
+.tx{flex:1;min-width:0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.tx small{display:block;font-size:12px;color:var(--mute)}
+.chip{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:20px;padding:4px 9px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--blue);color:#fff}
+.mini{border:0;background:var(--sky);border-radius:6px;padding:6px 8px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.x{border:0;background:none;font-size:20px;line-height:1;padding:4px 6px;cursor:pointer;color:var(--mute)}
+.ck{width:26px;height:26px;flex:none;margin-top:1px;accent-color:var(--blue)}
+li.done .tx{text-decoration:line-through;color:var(--mute)}
+.empty{font-size:14px;color:var(--mute);margin:8px 0 0}
+textarea.big{width:100%;border:2px solid var(--line);border-radius:8px;padding:10px;line-height:1.7;resize:vertical}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer;min-width:44px}
+.seg button.on{background:var(--ink);color:#fff}
+.ab{display:grid;gap:8px}
+.ab label{font-size:13px;font-weight:700;color:var(--mute)}
+.ab input[type=number]{width:90px;border:2px solid var(--line);border-radius:8px;padding:9px 10px;font:800 20px 'Archivo'}
+.ab input[type=text]{width:100%;border:2px solid var(--line);border-radius:8px;padding:9px 10px}
+.tag{font-size:12px;font-weight:700;border-radius:4px;padding:2px 6px;background:var(--sky);margin-left:6px;white-space:nowrap}
+.tag.ng{background:var(--yellow)}
+.no{font:800 20px/1.2 'Archivo';min-width:46px}
+.sheet{position:fixed;inset:0;background:rgba(14,27,43,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sheet .box{background:#fff;width:100%;max-width:640px;border-radius:14px 14px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:18px;font-weight:900}
+.sheet label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+.sheet input,.sheet textarea{width:100%;border:2px solid var(--line);border-radius:8px;padding:10px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-weight:700;z-index:30;max-width:92vw}
+.toast[hidden]{display:none}
+.toast button{border:0;background:var(--yellow);color:var(--ink);border-radius:6px;padding:6px 10px;font-weight:900;cursor:pointer}
+.mode{margin-left:auto}.mode button{padding:6px 10px;font-size:14px;min-width:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 8px}
+.tools .seg button{padding:7px 12px}
+.tools .seg button[data-t="1"]{color:var(--blue)}.tools .seg button[data-t="1"].on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pg{display:flex;gap:4px;align-items:center;margin-left:auto}
+.pg b{font:800 15px 'Archivo';min-width:44px;text-align:center}
+.paper{position:relative;margin:0 auto;border:2px solid var(--line);border-radius:6px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
+  background-image:linear-gradient(var(--sky) 1px,transparent 1px);background-size:100% var(--rule,32px)}
+.card.inking{touch-action:pan-y pinch-zoom}.card.inking .tools,.card.inking .paper{touch-action:none}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.note{font-size:12px;color:var(--mute);line-height:1.7;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <button class="nv" type="button" id="prev" aria-label="前の日">‹</button>
+    <h1 id="when">—</h1>
+    <button class="nv" type="button" id="next" aria-label="次の日">›</button>
+  </div>
+  <div class="hd" style="margin-top:8px">
+    <button class="pill" type="button" id="today">今日</button>
+    <p class="st" id="st" style="flex:1"></p>
+    <button class="pill" type="button" id="setBtn">設定</button>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <section class="card" aria-labelledby="hAll">
+      <h2 id="hAll">全体の打ち合わせ <span>職員の掲示板</span><b class="cnt" id="cAll">0</b></h2>
+      <div class="add"><textarea id="inAll" rows="2" placeholder="1件ずつ入れる（改行すると別の件になります）"></textarea><button type="button" data-add="all">入れる</button></div>
+      <ul class="it" id="lAll"></ul>
+    </section>
+    <section class="card" aria-labelledby="hGrade">
+      <h2 id="hGrade">学年の打ち合わせ <span>はじめから「2Bへ」付き</span><b class="cnt" id="cGrade">0</b></h2>
+      <div class="add"><textarea id="inGrade" rows="2" placeholder="1件ずつ入れる（改行すると別の件になります）"></textarea><button type="button" data-add="grade">入れる</button></div>
+      <ul class="it" id="lGrade"></ul>
+    </section>
+    <section class="card" aria-labelledby="hMemo">
+      <h2 id="hMemo">メモ<span class="seg mode" id="mMode"><button type="button" data-m="type" class="on">打ち込み</button><button type="button" data-m="ink" id="mInk">手書き</button></span></h2>
+      <textarea class="big" id="memo" rows="6" placeholder="その日のメモ"></textarea>
+      <div id="inkBox" hidden>
+        <div class="tools">
+          <div class="seg" id="inkTool"><button type="button" data-t="0" class="on">黒</button><button type="button" data-t="1">青</button><button type="button" data-t="e">消す</button></div>
+          <button type="button" class="mini" id="inkUndo">元に戻す</button>
+          <span class="pg"><button type="button" class="mini" id="pgPrev" aria-label="前のページ">‹</button><b id="pgNo">1/1</b><button type="button" class="mini" id="pgNext" aria-label="次のページ">›</button><button type="button" class="mini" id="pgAdd">＋ページ</button></span>
+        </div>
+        <div class="paper" id="paper" data-noptr><canvas id="ink" aria-label="手書きのメモ"></canvas></div>
+        <p class="note" id="inkNote">手は軽く置き、ペンは少し立てて書くと線になります。「消す」は線をなぞると、その線ごと消えます。</p>
+      </div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card" aria-labelledby="hMsg">
+      <h2 id="hMsg">2Bへの朝の連絡 <span>Teams</span></h2>
+      <textarea class="big" id="msg" rows="7" placeholder="「2Bへ」を押した連絡から作れます"></textarea>
+      <div class="row">
+        <button class="btn sub" type="button" id="build">「2Bへ」の連絡で作る</button>
+        <button class="btn" type="button" id="copy">コピー</button>
+        <button class="btn sub" type="button" id="share">Teamsへ送る</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="hAb">
+      <h2 id="hAb">2Bの出欠の連絡 <span>出欠アプリの担任にも入る</span><b class="cnt" id="cAb">0</b></h2>
+      <div class="ab">
+        <div class="row" style="margin:0;align-items:center"><label for="abNo">番号</label><input type="number" id="abNo" inputmode="numeric" min="1" max="45" aria-label="出席番号">
+          <div class="seg" id="abS"><button type="button" data-s="欠" class="on">欠席</button><button type="button" data-s="遅">遅刻</button><button type="button" data-s="早">早退</button><button type="button" data-s="公">公欠</button><button type="button" data-s="停">出停</button><button type="button" data-s="忌">忌引</button></div></div>
+        <div id="abPWrap"><label id="abPL">何限から来るか</label><div class="seg" id="abP"></div></div>
+        <input type="text" id="abWhy" placeholder="理由（体調不良・通院など。名前は書かない）" aria-label="理由">
+        <button class="btn" type="button" id="abAdd">入れる</button>
+      </div>
+      <ul class="it" id="lAb"></ul>
+    </section>
+    <section class="card" aria-labelledby="hTodo">
+      <h2 id="hTodo">やること <span>終わるまで次の日にも出ます</span><b class="cnt" id="cTodo">0</b></h2>
+      <div class="add"><input type="text" id="inTodo" placeholder="やることを入れる" enterkeyhint="done"><button type="button" id="todoAdd">入れる</button></div>
+      <ul class="it" id="lTodo"></ul>
+    </section>
+  </div>
+</main>
+
+<div class="sheet" id="edit" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <h3 id="eT">直す</h3>
+  <textarea id="eTx" rows="5"></textarea>
+  <div class="row"><button class="btn" type="button" id="eOk">決める</button><button class="btn sub" type="button" data-close>やめる</button></div>
+</div></div>
+
+<div class="sheet" id="sets" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sT">
+  <h3 id="sT">設定</h3>
+  <label for="sGas">置き場のURL（出欠アプリと同じ）</label>
+  <input id="sGas" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+  <p class="note" id="sGasNote"></p>
+  <label for="sHead">朝の連絡の書き出し</label>
+  <textarea id="sHead" rows="2"></textarea>
+  <label for="sTail">朝の連絡の結び</label>
+  <textarea id="sTail" rows="2"></textarea>
+  <label><input type="checkbox" id="sFinger" style="width:auto;margin-right:6px"> 手書きを指でも書く（手のひらを見分けない。PCのマウスやスマホ向け）</label>
+  <div class="row"><button class="btn" type="button" id="sOk">決める</button><button class="btn sub" type="button" data-close>やめる</button></div>
+  <p class="note">入れた中身はこの端末に残り、置き場のURLがあれば出欠と同じスプレッドシートの「連絡」のシートにも入ります（どの端末でも同じ中身）。</p>
+</div></div>
+
+<div class="toast" id="toast" hidden><span id="tMsg"></span><button type="button" id="tUndo">元に戻す</button></div>
+<script>
+'use strict';
+// DAYNOTE（デイノート）：全体・学年の打ち合わせ／2Bへの朝の連絡（Teams）／2Bの欠席の連絡（出欠アプリの担任にも入る）／やること（終わるまで次の日にも出る）／メモ
+// 2026-12-13 本人「週間メモ…ペンじゃなくて入力にしようかな」→ W1「やめてアプリに一本化」・置き場＝出欠のGASに相乗り・Xiaomi Pad mini で一日使う
+// 名前は置かない（欠席は出席番号だけ）。置き場のURLはこの端末の中だけ（出欠アプリと同じ場所に入っていれば、それを使う）
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const pad = (n) => String(n).padStart(2, '0');
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dateOf = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const WD = '日月火水木金土';
+const label = (k) => { const d = dateOf(k); return `${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`; };
+const short = (k) => { const d = dateOf(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const S_NAME = { 欠: '欠席', 遅: '遅刻', 早: '早退', 公: '公欠', 停: '出停', 忌: '忌引' };
+const WHOLE = ['欠', '公', '停', '忌'];   // 1日まるごと（限を選ばない）
+
+// ===== 中身 =====
+let notes = store.get('dn-notes', {});            // 日付 → { at, all:[{id,t,b}], grade:[…], absent:[{id,no,s,p,why}], msg, memo }
+let todo = store.get('dn-todo', { at: 0, list: [] });   // { at, list:[{id,t,made,done,from}] }
+let queue = store.get('dn-queue', {});            // 送るもの：'n:日付' / 't' → 変えた時刻
+let absq = store.get('dn-absq', []);              // 出欠へ送る欠席：[{qid,d,no,s,p}]
+let ink = store.get('dn-ink', {});                // 日付 → { at, pages, s:[[色, '点']] }（点＝幅1000の目盛りの整数・2点目から差）
+let inkOld = false;                                 // 置き場が手書きに未対応（v5以前）
+let opts = Object.assign({ head: 'おはようございます。今日の連絡です。', tail: '' }, store.get('dn-opts', {}));
+const gasOf = () => store.get('dn-gas', '') || store.get('att-gas', '');
+const today = () => keyOf(new Date());
+let day = today();
+
+const noteOf = (k, make) => notes[k] || (make ? (notes[k] = { at: 0, all: [], grade: [], absent: [], msg: '', memo: '' }) : { all: [], grade: [], absent: [], msg: '', memo: '' });
+function saveNote(k) { const n = noteOf(k, true); n.at = Date.now(); store.set('dn-notes', notes); queue['n:' + k] = n.at; store.set('dn-queue', queue); later(); }
+function saveTodo() { todo.at = Date.now(); store.set('dn-todo', todo); queue.t = todo.at; store.set('dn-queue', queue); later(); }
+
+// ===== 描く =====
+function render() {
+  $('#when').innerHTML = esc(label(day)) + (day === today() ? '<small>今日</small>' : day < today() ? '<small>前の日</small>' : '<small>先の日</small>');
+  const n = noteOf(day);
+  for (const [sec, lid, cid] of [['all', '#lAll', '#cAll'], ['grade', '#lGrade', '#cGrade']]) {
+    const a = n[sec] || [];
+    $(cid).textContent = a.length;
+    $(lid).innerHTML = a.length ? a.map((x) => `<li data-sec="${sec}" data-id="${esc(x.id)}">
+      <button type="button" class="chip${x.b ? ' on' : ''}" data-b aria-pressed="${x.b ? 'true' : 'false'}">2Bへ</button>
+      <div class="tx" data-ed>${esc(x.t)}</div>
+      <button type="button" class="mini" data-todo>やることへ</button>
+      <button type="button" class="x" data-del aria-label="消す">✕</button></li>`).join('') : '<li class="empty">まだありません</li>';
+  }
+  const ab = n.absent || [];
+  $('#cAb').textContent = ab.length;
+  $('#lAb').innerHTML = ab.length ? ab.slice().sort((a, b) => a.no - b.no).map((x) => {
+    const wait = absq.some((q) => q.id === x.id);
+    return `<li data-ab="${esc(x.id)}"><span class="no">${x.no}</span><div class="tx">${S_NAME[x.s] || x.s}${x.p ? `（${x.p}限${x.s === '早' ? 'まで' : 'から'}）` : x.s === '遅' ? '（何限からか未定）' : ''}${x.why ? '　' + esc(x.why) : ''}<small>${!gasOf() ? '置き場のURLが無いので、出欠アプリには入っていません' : wait ? '出欠アプリへ まだ送れていません' : '出欠アプリの担任に入れました'}</small></div>
+      <button type="button" class="x" data-abdel aria-label="消す">✕</button></li>`;
+  }).join('') : '<li class="empty">まだありません</li>';
+  // やること＝その日までに作って、まだ終わっていない（またはその日に終えた）もの
+  // その日より後に終えたものは、その日はまだ「やること」として出す
+  const L = todo.list.filter((x) => x.made <= day && (!x.done || x.done >= day)), fin = (x) => x.done === day;
+  L.sort((a, b) => (fin(a) ? 1 : 0) - (fin(b) ? 1 : 0) || a.made.localeCompare(b.made));
+  $('#cTodo').textContent = L.filter((x) => !fin(x)).length;
+  $('#lTodo').innerHTML = L.length ? L.map((x) => `<li data-td="${esc(x.id)}" class="${fin(x) ? 'done' : ''}">
+    <input type="checkbox" class="ck" data-ck ${fin(x) ? 'checked' : ''} aria-label="終わった">
+    <div class="tx" data-ed>${esc(x.t)}${x.done && x.done > day ? `<small>${short(x.done)}に終えた</small>` : ''}${x.made < day ? `<small>${short(x.made)}から${x.from ? '・' + esc(x.from) : ''}</small>` : x.from ? `<small>${esc(x.from)}</small>` : ''}</div>
+    <button type="button" class="x" data-tddel aria-label="消す">✕</button></li>`).join('') : '<li class="empty">ありません</li>';
+  if (document.activeElement !== $('#msg')) $('#msg').value = n.msg || '';
+  if (document.activeElement !== $('#memo')) $('#memo').value = n.memo || '';
+  inkRender();
+  syncStatus();
+}
+
+// ===== 日付（変えるたびに履歴を積む＝「戻る」で前の日） =====
+function go(k, fromHistory) {
+  day = k; inkPage = 0; undo = []; render(); scrollTo(0, 0);
+  if (!fromHistory) history.pushState({ day: k }, '', '#' + k);
+}
+const shift = (n) => { const d = dateOf(day); d.setDate(d.getDate() + n); return keyOf(d); };
+$('#prev').onclick = () => go(shift(-1));
+$('#next').onclick = () => go(shift(1));
+$('#today').onclick = () => { if (day !== today()) go(today()); };
+
+// ===== シート（開くたびに履歴を積む＝「戻る」で閉じる） =====
+let openSheet = null;
+function open(id) { if (openSheet) close(true); openSheet = id; $('#' + id).hidden = false; history.pushState({ day, sheet: id }, '', location.hash); }
+function close(silent) { if (!openSheet) return; $('#' + openSheet).hidden = true; openSheet = null; if (!silent) history.back(); }
+addEventListener('popstate', (e) => {
+  if (openSheet) { $('#' + openSheet).hidden = true; openSheet = null; if (e.state && e.state.sheet) return; }
+  const k = (e.state && e.state.day) || location.hash.slice(1);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k !== day) { day = k; inkPage = 0; undo = []; render(); }
+});
+document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s || e.target.hasAttribute('data-close')) close(); }));
+
+// ===== 元に戻す =====
+let undoFn = null, tTimer = 0;
+function toast(msg, undo) {
+  $('#tMsg').textContent = msg; $('#tUndo').hidden = !undo; undoFn = undo || null; $('#toast').hidden = false;
+  clearTimeout(tTimer); tTimer = setTimeout(() => { $('#toast').hidden = true; undoFn = null; }, 6000);
+}
+$('#tUndo').onclick = () => { if (undoFn) undoFn(); $('#toast').hidden = true; undoFn = null; };
+
+// ===== 打ち合わせ =====
+function addItems(sec) {
+  const box = $(sec === 'all' ? '#inAll' : '#inGrade'), lines = box.value.split(/\n+/).map((t) => t.trim()).filter(Boolean);
+  if (!lines.length) { box.focus(); return; }
+  const n = noteOf(day, true); n[sec] = n[sec] || [];
+  for (const t of lines) n[sec].push({ id: uid(), t, b: sec === 'grade' ? 1 : 0 });   // 学年はクラスへの連絡が多い（本人 2026-12-14）＝はじめから「2Bへ」
+  box.value = ''; saveNote(day); render();
+}
+document.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => addItems(b.dataset.add));
+let editing = null;
+function edit(title, text, done) { editing = done; $('#eT').textContent = title; $('#eTx').value = text; open('edit'); setTimeout(() => $('#eTx').focus(), 50); }
+$('#eOk').onclick = () => { const t = $('#eTx').value.trim(); const f = editing; close(); if (f && t) f(t); };
+for (const lid of ['#lAll', '#lGrade']) {
+  $(lid).addEventListener('click', (e) => {
+    const li = e.target.closest('li[data-id]'); if (!li) return;
+    const n = noteOf(day, true), a = n[li.dataset.sec], i = a.findIndex((x) => x.id === li.dataset.id); if (i < 0) return;
+    const x = a[i];
+    if (e.target.closest('[data-b]')) { x.b = x.b ? 0 : 1; saveNote(day); render(); }
+    else if (e.target.closest('[data-del]')) { a.splice(i, 1); saveNote(day); render(); toast('消しました', () => { a.splice(i, 0, x); saveNote(day); render(); }); }
+    else if (e.target.closest('[data-todo]')) {
+      const it = { id: uid(), t: x.t, made: day, done: '', from: li.dataset.sec === 'all' ? '全体の打ち合わせ' : '学年の打ち合わせ' };
+      todo.list.push(it); saveTodo(); render(); toast('やることに入れました', () => { todo.list = todo.list.filter((y) => y.id !== it.id); saveTodo(); render(); });
+    } else if (e.target.closest('[data-ed]')) edit('連絡を直す', x.t, (t) => { x.t = t; saveNote(day); render(); });
+  });
+}
+
+// ===== 2Bへの朝の連絡 =====
+function buildMsg() {
+  const n = noteOf(day), pick = [...(n.all || []), ...(n.grade || [])].filter((x) => x.b).map((x) => '・' + x.t);
+  return [opts.head, pick.join('\n'), opts.tail].filter((t) => t && t.trim()).join('\n\n');
+}
+let msgTimer = 0;
+$('#msg').addEventListener('input', () => { clearTimeout(msgTimer); msgTimer = setTimeout(() => { noteOf(day, true).msg = $('#msg').value; saveNote(day); }, 600); });
+$('#build').onclick = () => {
+  const n = noteOf(day, true), old = $('#msg').value, t = buildMsg();
+  if (![...(n.all || []), ...(n.grade || [])].some((x) => x.b)) { toast('「2Bへ」を押した連絡がありません'); return; }
+  n.msg = t; $('#msg').value = t; saveNote(day);
+  if (old.trim() && old !== t) toast('作り直しました', () => { n.msg = old; $('#msg').value = old; saveNote(day); });
+};
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+}
+$('#copy').onclick = async () => { const t = $('#msg').value.trim(); if (!t) { toast('連絡の文がありません'); return; } toast(await copyText(t) ? 'コピーしました。Teamsに貼ってください' : 'コピーできませんでした。文を長押しして選んでください'); };
+$('#share').onclick = async () => {
+  const t = $('#msg').value.trim(); if (!t) { toast('連絡の文がありません'); return; }
+  if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  toast(await copyText(t) ? 'この端末では送り先を選べないので、コピーしました。Teamsに貼ってください' : 'コピーできませんでした');
+};
+
+// ===== 欠席の連絡 =====
+let abS = '欠', abP = 0;
+function drawAbP() {
+  $('#abPWrap').hidden = WHOLE.includes(abS);
+  $('#abPL').textContent = abS === '遅' ? '何限から来るか（分からなければ「未定」）' : '何限まで出て帰るか';
+  $('#abP').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((p) => `<button type="button" data-p="${p}" class="${abP === p ? 'on' : ''}">${p}</button>`).join('') +
+    (abS === '遅' ? `<button type="button" data-p="0" class="${abP === 0 ? 'on' : ''}">未定</button>` : '');
+}
+$('#abS').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; abS = b.dataset.s; abP = 0; document.querySelectorAll('#abS button').forEach((x) => x.classList.toggle('on', x === b)); drawAbP(); };
+$('#abP').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b) return; abP = Number(b.dataset.p); drawAbP(); };
+$('#abAdd').onclick = () => {
+  const no = Number($('#abNo').value);
+  if (!(no >= 1 && no <= 45)) { toast('番号を入れてください'); $('#abNo').focus(); return; }
+  if (abS === '早' && !abP) { toast('何限まで出るかを選んでください'); return; }
+  const n = noteOf(day, true); n.absent = (n.absent || []).filter((x) => x.no !== no);   // 同じ番号は入れ替える
+  const x = { id: uid(), no, s: abS, p: WHOLE.includes(abS) ? 0 : abP, why: $('#abWhy').value.trim().slice(0, 100) };
+  n.absent.push(x); saveNote(day);
+  if (gasOf()) { absq = absq.filter((q) => !(q.d === day && q.no === no)); absq.push({ id: x.id, d: day, no, s: x.s, p: x.p }); store.set('dn-absq', absq); later(); }
+  $('#abNo').value = ''; $('#abWhy').value = ''; abS = '欠'; abP = 0;
+  document.querySelectorAll('#abS button').forEach((b) => b.classList.toggle('on', b.dataset.s === '欠')); drawAbP(); render();
+};
+$('#lAb').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-abdel]')) return;
+  const li = e.target.closest('li[data-ab]'), n = noteOf(day, true), x = (n.absent || []).find((y) => y.id === li.dataset.ab); if (!x) return;
+  if (gasOf() && !confirm(`${x.no}番の${S_NAME[x.s]}を消します。出欠アプリの担任のこの日の${x.no}番の記録も消えます。`)) return;
+  n.absent = n.absent.filter((y) => y.id !== x.id); saveNote(day);
+  absq = absq.filter((q) => q.id !== x.id);
+  if (gasOf()) absq.push({ id: 'del' + x.id, d: day, no: x.no, s: '', p: 0 });
+  store.set('dn-absq', absq); later(); render();
+});
+
+// ===== やること =====
+function addTodo() {
+  const t = $('#inTodo').value.trim(); if (!t) { $('#inTodo').focus(); return; }
+  todo.list.push({ id: uid(), t, made: day, done: '', from: '' }); $('#inTodo').value = ''; saveTodo(); render();
+}
+$('#todoAdd').onclick = addTodo;
+$('#inTodo').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTodo(); } });
+$('#lTodo').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-td]'); if (!li) return;
+  const i = todo.list.findIndex((x) => x.id === li.dataset.td); if (i < 0) return; const x = todo.list[i];
+  if (e.target.closest('[data-ck]')) { x.done = e.target.checked ? day : ''; saveTodo(); render(); }
+  else if (e.target.closest('[data-tddel]')) { todo.list.splice(i, 1); saveTodo(); render(); toast('消しました', () => { todo.list.splice(i, 0, x); saveTodo(); render(); }); }
+  else if (e.target.closest('[data-ed]')) edit('やることを直す', x.t, (t) => { x.t = t; saveTodo(); render(); });
+});
+
+// ===== メモ =====
+let memoTimer = 0;
+$('#memo').addEventListener('input', () => { clearTimeout(memoTimer); memoTimer = setTimeout(() => { noteOf(day, true).memo = $('#memo').value; saveNote(day); }, 600); });
+
+// ===== 手書き（2026-12-14 本人「日中はタブレットに手書きか入力」） =====
+// 手のひらの見分け＝2026-12-13 Xiaomi Pad mini＋安いペンで測った決まり（作業ログ2612）：
+//  ① 大きさ（width/height）が 0.030 より大きい接触は無視（途中で大きくなったら、その線ごと消す）
+//  ② 線を書いている間は、ほかの接触をすべて無視　③ 途切れた線はつながない
+//  大きさを px で知らせる端末（1以上）は 30px で見分ける。マウス・電子ペン（pen）はいつも線。設定「指でも書く」で見分けない
+const PW = 1000, PH = 1300, THR = 0.030, THR_PX = 30, COLORS = ['#0E1B2B', '#1E56C8'];
+let inkMode = store.get('dn-mmode', 'type'), inkTool = '0', inkPage = 0, undo = [], cur = null, scale = 1;
+const inkDec = {};   // 日付 → [{ c, p:[x,y,x,y…] }]（描くための形）
+const inkOf = (k) => ink[k] || { at: 0, pages: 1, s: [] };
+function decode(t) { const a = t.split(',').map(Number); for (let i = 2; i < a.length; i++) a[i] += a[i - 2]; return a; }
+function encode(p) { const o = [p[0], p[1]]; for (let i = 2; i < p.length; i++) o.push(p[i] - p[i - 2]); return o.join(','); }
+const dec = (k) => inkDec[k] || (inkDec[k] = inkOf(k).s.map((x) => ({ c: x[0], p: decode(x[1]) })));
+function inkStore() { try { localStorage.setItem('dn-ink', JSON.stringify(ink)); } catch (e) { toast('この端末の置き場がいっぱいです。古い日の手書きは置き場から取り直せます'); } }
+function inkSave() {
+  const d = dec(day), o = ink[day] || (ink[day] = { at: 0, pages: 1, s: [] });
+  o.s = d.map((x) => [x.c, encode(x.p)]); o.at = Date.now();
+  inkStore(); queue['i:' + day] = o.at; store.set('dn-queue', queue); later(); inkCount();
+}
+const cv = $('#ink'), cx = cv.getContext('2d'), paper = $('#paper');
+function inkFit() {
+  if (inkMode !== 'ink') return;
+  const w0 = $('#inkBox').clientWidth, hMax = Math.max(360, innerHeight - 230);
+  const w = Math.min(w0, hMax * PW / PH), h = w * PH / PW, dpr = devicePixelRatio || 1;
+  paper.style.width = w + 'px'; paper.style.height = h + 'px'; paper.style.setProperty('--rule', (w / PW * 65) + 'px');
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); scale = w / PW;
+  cx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); inkDraw();
+}
+function path(p, y0) {
+  cx.beginPath(); cx.moveTo(p[0], p[1] - y0);
+  if (p.length === 2) { cx.lineTo(p[0] + .5, p[1] - y0); return; }
+  for (let i = 2; i < p.length - 2; i += 2) cx.quadraticCurveTo(p[i], p[i + 1] - y0, (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2 - y0);
+  cx.lineTo(p[p.length - 2], p[p.length - 1] - y0);
+}
+function stroke(k, y0) { cx.strokeStyle = COLORS[k.c] || COLORS[0]; cx.lineWidth = 3.2; cx.lineCap = 'round'; cx.lineJoin = 'round'; path(k.p, y0); cx.stroke(); }
+const onPage = (k, pg) => { for (let i = 1; i < k.p.length; i += 2) if (Math.floor(k.p[i] / PH) === pg) return true; return false; };
+function inkDraw() {
+  cx.clearRect(0, 0, PW, PH); const y0 = inkPage * PH;
+  for (const k of dec(day)) if (onPage(k, inkPage)) stroke(k, y0);
+  if (cur && cur.ok && cur.p.length) stroke(cur, y0);
+}
+function inkCount() { const n = inkOf(day).s.length; $('#mInk').textContent = n ? `手書き（${n}）` : '手書き'; }
+function inkRender() {
+  document.querySelectorAll('#mMode [data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === inkMode));
+  $('#memo').hidden = inkMode === 'ink'; $('#inkBox').hidden = inkMode !== 'ink';
+  $('#hMemo').closest('.card').classList.toggle('inking', inkMode === 'ink');
+  const pages = inkOf(day).pages || 1; if (inkPage >= pages) inkPage = pages - 1;
+  $('#pgNo').textContent = `${inkPage + 1}/${pages}`; $('#pgPrev').disabled = inkPage === 0; $('#pgNext').disabled = inkPage >= pages - 1;
+  inkCount(); inkFit();
+}
+$('#mMode').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; inkMode = b.dataset.m; store.set('dn-mmode', inkMode); inkRender(); });
+$('#inkTool').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; inkTool = b.dataset.t; document.querySelectorAll('#inkTool [data-t]').forEach((x) => x.classList.toggle('on', x === b)); });
+$('#pgPrev').onclick = () => { if (inkPage > 0) { inkPage--; inkRender(); } };
+$('#pgNext').onclick = () => { if (inkPage < (inkOf(day).pages || 1) - 1) { inkPage++; inkRender(); } };
+$('#pgAdd').onclick = () => { dec(day); const o = ink[day] || (ink[day] = { at: 0, pages: 1, s: [] }); o.pages = Math.min(20, (o.pages || 1) + 1); inkPage = o.pages - 1; undo.push({ t: 'page' }); inkSave(); inkRender(); };
+$('#inkUndo').onclick = () => {
+  const u = undo.pop(); if (!u) { toast('元に戻すものがありません'); return; }
+  const d = dec(day);
+  if (u.t === 'add') { const i = d.indexOf(u.k); if (i >= 0) d.splice(i, 1); }
+  else if (u.t === 'del') d.push(...u.ks);
+  else if (u.t === 'page') { const o = ink[day]; if (o && o.pages > 1) o.pages--; }
+  inkSave(); inkRender();
+};
+function pt(e) { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / scale), Math.round((e.clientY - r.top) / scale) + inkPage * PH]; }
+const big = (e) => { if (e.pointerType !== 'touch' || opts.finger) return false; const s = Math.max(e.width || 0, e.height || 0); return s >= 1 ? s > THR_PX : s > THR; };
+function erase(p) {
+  const d = dec(day), gone = d.filter((k) => { for (let i = 0; i < k.p.length; i += 2) if (Math.hypot(k.p[i] - p[0], k.p[i + 1] - p[1]) < 14) return true; return false; });
+  if (!gone.length) return; for (const k of gone) d.splice(d.indexOf(k), 1); cur.del.push(...gone); inkDraw();
+}
+cv.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (cur) return;                                  // ② 書いている間はほかを無視
+  if (big(e)) return;                               // ① 大きい接触（手のひら）
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  const p = pt(e);
+  cur = { id: e.pointerId, c: inkTool === 'e' ? 0 : Number(inkTool), p: [p[0], p[1]], ok: true, er: inkTool === 'e', del: [] };
+  if (cur.er) erase(p); else inkDraw();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
+  if (big(e)) { cur.ok = false; if (cur.er && cur.del.length) { dec(day).push(...cur.del); } cur = null; inkDraw(); return; }   // 途中で大きくなった＝手のひら
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of (evs.length ? evs : [e])) {
+    const p = pt(ev);
+    if (cur.er) { erase(p); continue; }
+    const n = cur.p.length; if (Math.hypot(p[0] - cur.p[n - 2], p[1] - cur.p[n - 1]) < 2) continue;
+    cur.p.push(p[0], p[1]);
+    cx.strokeStyle = COLORS[cur.c]; cx.lineWidth = 3.2; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(cur.p[n - 2], cur.p[n - 1] - inkPage * PH); cx.lineTo(p[0], p[1] - inkPage * PH); cx.stroke();
+  }
+});
+function inkEnd(e) {
+  if (!cur || e.pointerId !== cur.id) return;
+  const c = cur; cur = null;
+  if (c.er) { if (c.del.length) { undo.push({ t: 'del', ks: c.del }); inkSave(); } return; }
+  const k = { c: c.c, p: c.p.map((v, i) => i % 2 ? Math.max(0, v) : Math.max(0, Math.min(PW, v))) };
+  dec(day).push(k); undo.push({ t: 'add', k }); inkSave(); inkDraw();
+}
+cv.addEventListener('pointerup', inkEnd); cv.addEventListener('pointercancel', inkEnd);
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+new ResizeObserver(() => inkFit()).observe($('#inkBox'));
+addEventListener('resize', () => inkFit());
+
+// ===== 設定 =====
+$('#setBtn').onclick = () => {
+  $('#sGas').value = store.get('dn-gas', '');
+  $('#sGasNote').textContent = store.get('att-gas', '') ? '空のままなら、この端末の出欠アプリに入っているURLを使います。' : 'この端末の出欠アプリにはURLが入っていません。出欠アプリの設定と同じURLを貼ってください。';
+  $('#sHead').value = opts.head; $('#sTail').value = opts.tail; $('#sFinger').checked = !!opts.finger; open('sets');
+};
+$('#sOk').onclick = () => {
+  const g = $('#sGas').value.trim();
+  if (g && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(g)) { toast('URLの形が違います（…/exec で終わるもの）'); return; }
+  store.set('dn-gas', g); opts = Object.assign(opts, { head: $('#sHead').value.trim(), tail: $('#sTail').value.trim(), finger: $('#sFinger').checked }); store.set('dn-opts', opts);
+  close(); render(); sync();
+};
+
+// ===== 置き場とのやりとり =====
+let syncing = false, syncErr = '', syncAt = store.get('dn-sync', 0), lTimer = 0;
+const unsent = () => Object.keys(queue).length + absq.length;
+function later() { clearTimeout(lTimer); lTimer = setTimeout(sync, 1500); syncStatus(); }
+function syncStatus() {
+  const m = $('#st');
+  if (!gasOf()) { m.textContent = 'この端末だけに残しています（置き場のURLは設定で）'; return; }
+  const t = syncAt ? new Date(syncAt) : null;
+  m.textContent = syncing ? 'やりとりしています…' : (syncErr ? `うまくいきませんでした（${syncErr}）。` : '') + (t ? `取り直した ${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${pad(t.getMinutes())}` : '') + (unsent() ? `・送れていない ${unsent()}件` : '') + (inkOld && Object.keys(queue).some((k) => k.startsWith('i:')) ? '（手書きは置き場の更新待ち）' : '');
+}
+async function sync() {
+  const gas = gasOf();
+  if (!gas || syncing) { syncStatus(); return; }
+  syncing = true; syncErr = ''; syncStatus();
+  try {
+    const sent = Object.assign({}, queue), keys = Object.keys(sent), abs = absq.slice();
+    if (keys.length || abs.length) {
+      const items = keys.map((k) => k === 't' ? { t: 'note', k: 'todo', v: todo } : k.startsWith('i:') ? { t: 'ink', k: k.slice(2), v: ink[k.slice(2)] || { at: 0, pages: 1, s: [] } } : { t: 'note', k: k.slice(2), v: noteOf(k.slice(2)) })
+        .concat(abs.map((q) => ({ t: 'absent', d: q.d, no: q.no, s: q.s, p: q.p })));
+      const r = await fetch(gas, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || '送れませんでした');
+      inkOld = !(j.v >= 6);
+      for (const k of keys) if (queue[k] === sent[k] && !(k.startsWith('i:') && inkOld)) delete queue[k];   // 送っている間に変えた分は残す（手書きは置き場がv6になるまで残す）
+      absq = absq.filter((q) => !abs.some((a) => a.id === q.id));
+      store.set('dn-queue', queue); store.set('dn-absq', absq);
+    }
+    const r = await fetch(gas + (gas.includes('?') ? '&' : '?') + 'app=relay', { cache: 'no-store' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || '取り直せませんでした');
+    if (!j.notes) throw new Error('置き場が古い版です（連絡のシートがありません）');
+    for (const [k, v] of Object.entries(j.notes)) {
+      if (k === 'todo') { if (!queue.t && (v.at || 0) > (todo.at || 0)) todo = { at: v.at, list: v.list || [] }; continue; }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && !queue['n:' + k] && (!notes[k] || (v.at || 0) > (notes[k].at || 0))) notes[k] = v;
+    }
+    store.set('dn-notes', notes); store.set('dn-todo', todo);
+    if (j.inks) {   // 手書き：置き場の方が新しい日だけ、1日分ずつ取り寄せる（1回8日まで）
+      inkOld = false;
+      const want = Object.keys(j.inks).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && !queue['i:' + k] && j.inks[k] > ((ink[k] && ink[k].at) || 0))
+        .sort((a, b) => (a === day ? -1 : b === day ? 1 : b.localeCompare(a))).slice(0, 8);
+      for (const k of want) {
+        const r2 = await fetch(gas + (gas.includes('?') ? '&' : '?') + 'app=relay&ink=' + k, { cache: 'no-store' });
+        const j2 = await r2.json(); if (j2.ok && j2.ink && !queue['i:' + k]) { ink[k] = j2.ink; delete inkDec[k]; }
+      }
+      inkStore();
+    } else inkOld = true;
+    syncAt = Date.now(); store.set('dn-sync', syncAt);
+  } catch (e) { syncErr = navigator.onLine === false ? '電波がありません' : (e.message || 'つながりません'); }
+  syncing = false; render();
+}
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (day !== today() && !history.state) day = today(); sync(); } });
+
+// ===== 引っぱって更新（ひな形＝wiki/dev/アプリの仕上げ_引っぱって更新_ptr.js） =====
+function pullToRefresh(onRefresh) {
+  const TH = 80, bar = document.createElement('div');
+  bar.setAttribute('aria-hidden', 'true');
+  bar.style.cssText = 'position:fixed;left:50%;top:0;z-index:9999;transform:translate(-50%,-60px);padding:8px 16px;border-radius:0 0 12px 12px;' +
+    'background:rgba(30,30,30,.86);color:#fff;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:0;transition:none;' +
+    'padding-top:calc(8px + env(safe-area-inset-top,0px))';
+  document.body.appendChild(bar);
+  let y0 = null, x0 = 0, dy = 0, busy = false;
+  const reset = () => { bar.style.transition = 'transform .2s, opacity .2s'; bar.style.transform = 'translate(-50%,-60px)'; bar.style.opacity = '0'; };
+  addEventListener('touchstart', e => {
+    const t = e.target;
+    y0 = (!busy && e.touches.length === 1 && (document.scrollingElement || document.documentElement).scrollTop <= 0 &&
+      !(t.closest && t.closest('input,textarea,select,[contenteditable],[data-noptr]'))) ? e.touches[0].clientY : null;
+    x0 = e.touches[0].clientX; dy = 0; bar.style.transition = 'none';
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (Math.abs(e.touches[0].clientX - x0) > Math.abs(dy)) { y0 = null; reset(); return; }   // 横に動かしたら引っぱりではない
+    if (dy <= 0) { bar.style.opacity = '0'; return; }
+    bar.textContent = dy > TH ? '↻ 離すと更新' : '↓ 引っぱって更新';
+    bar.style.transform = 'translate(-50%,' + (Math.min(dy, TH + 40) * 0.6 - 60) + 'px)';
+    bar.style.opacity = String(Math.min(1, dy / TH));
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (y0 !== null && dy > TH) {
+      busy = true; bar.textContent = '更新しています…';
+      Promise.resolve().then(onRefresh).catch(() => {}).then(() => { busy = false; reset(); });
+    } else reset();
+    y0 = null; dy = 0;
+  });
+}
+pullToRefresh(async () => {
+  try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  await sync();
+});
+
+// ===== はじめ =====
+if (/^#\d{4}-\d{2}-\d{2}$/.test(location.hash)) day = location.hash.slice(1);
+history.replaceState({ day }, '', '#' + day);
+drawAbP(); render(); sync();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js');
+</script>
+</body>
+</html>
